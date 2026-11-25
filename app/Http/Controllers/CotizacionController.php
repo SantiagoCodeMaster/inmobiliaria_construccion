@@ -98,7 +98,9 @@ class CotizacionController extends Controller
             ->where('tipo_plan', $tipo)
             ->get();
 
-        if ($customActs->isNotEmpty()) {
+        $personalizada = $customActs->isNotEmpty();
+
+        if ($personalizada) {
             $detalle = $customActs->map(fn ($a) => [
                 'categoria' => $a->categoria,
                 'descripcion' => $a->descripcion,
@@ -106,6 +108,7 @@ class CotizacionController extends Controller
                 'cantidad' => (float) $a->cantidad,
                 'valor_unitario' => (int) round((float) $a->valor_unitario),
                 'vr_total' => (int) round((float) $a->vr_total),
+                'es_adicional' => (bool) $a->es_adicional,
             ])->toArray();
 
             $subtotal = array_reduce($detalle, fn ($s, $d) => $s + $d['vr_total'], 0);
@@ -126,7 +129,7 @@ class CotizacionController extends Controller
             ];
         }
 
-        $pdf = Pdf::loadView('cotizacion-pdf', compact('cotizacion', 'propuesta', 'numHabitaciones'))
+        $pdf = Pdf::loadView('cotizacion-pdf', compact('cotizacion', 'propuesta', 'numHabitaciones', 'personalizada'))
             ->setPaper('a4', 'portrait')
             ->setOptions([
                 'defaultFont' => 'DejaVu Sans',
@@ -134,6 +137,25 @@ class CotizacionController extends Controller
                 'isRemoteEnabled' => false,
                 'dpi' => 150,
             ]);
+
+        // Renderizamos una sola vez para poder agregar la numeración de páginas.
+        $pdf->render();
+
+        $dompdf = $pdf->getDomPDF();
+        $canvas = $dompdf->getCanvas();
+        $fontMetrics = $dompdf->getFontMetrics();
+        $font = $fontMetrics->getFont('DejaVu Sans', 'normal');
+        $pageLabel = 'Página {PAGE_NUM} de {PAGE_COUNT}';
+        $pageLabelWidth = $fontMetrics->getTextWidth('Página 00 de 00', $font, 8);
+
+        $canvas->page_text(
+            $canvas->get_width() - $pageLabelWidth - 28,
+            $canvas->get_height() - 22,
+            $pageLabel,
+            $font,
+            8,
+            [0.42, 0.42, 0.42]
+        );
 
         $filename = 'cotizacion-'.strtoupper($tipo).'-'.$cotizacion->id.'.pdf';
 

@@ -2,454 +2,950 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cotización {{ strtoupper($propuesta['tipo']) }} - {{ $cotizacion->nombre_proyecto ?? 'Proyecto' }}</title>
+    <title>Cotización {{ strtoupper($propuesta['tipo'] ?? '') }} - {{ $cotizacion->nombre_proyecto ?? 'Proyecto' }}</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @page {
+            margin: 12mm 10mm 18mm 10mm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
         body {
-            font-family: DejaVu Sans, sans-serif;
-            font-size: 9px;
-            color: #1a1a1a;
-            background: white;
+            font-family: "DejaVu Sans", sans-serif;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #242424;
+            background: #ffffff;
         }
 
-        /* HEADER EMPRESA */
-        .header-empresa {
-            background: #1a1a1a;
-            color: white;
-            padding: 12px 16px;
-            margin-bottom: 0;
+        table {
+            border-collapse: collapse;
         }
-        .header-empresa-inner {
-            display: table;
+
+        .top-bar {
+            height: 5px;
+            background: #c9a961;
+        }
+
+        /* ================= ENCABEZADO ================= */
+        .brand {
             width: 100%;
+            background: #1a1a1a;
+            color: #ffffff;
         }
-        .header-logo-col {
-            display: table-cell;
-            width: 70%;
+
+        .brand td {
+            padding: 13px 15px;
             vertical-align: middle;
         }
-        .header-badge-col {
-            display: table-cell;
-            width: 30%;
-            vertical-align: middle;
-            text-align: right;
+
+        .brand-left {
+            width: 68%;
         }
-        .empresa-nombre {
-            font-size: 16px;
+
+        .brand-name {
+            font-size: 15px;
             font-weight: bold;
-            color: #c9a961;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
+            color: #d8bd7a;
         }
-        .empresa-nit {
-            font-size: 9px;
-            color: #a0a0a0;
+
+        .brand-meta {
+            font-size: 9.5px;
+            color: #b9b9b9;
             margin-top: 2px;
         }
-        .empresa-titulo {
+
+        .brand-tag {
             font-size: 10px;
-            color: #e0e0e0;
-            margin-top: 4px;
-            letter-spacing: 0.5px;
-        }
-        .logo-badge {
-            background: #c9a961;
-            color: #1a1a1a;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 8px;
-            font-weight: bold;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: #ececec;
+            margin-top: 5px;
+            letter-spacing: 0.3px;
         }
 
-        /* TABLA DATOS PROYECTO */
-        .datos-proyecto {
-            margin-top: 10px;
-            margin-bottom: 8px;
+        .brand-right {
+            width: 32%;
+            text-align: right;
+            border-left: 1px solid #3a3a3a;
         }
-        .datos-table {
+
+        .doc-label {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: #c9a961;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .doc-number {
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-top: 1px;
+        }
+
+        .doc-date {
+            font-size: 9.5px;
+            color: #b9b9b9;
+            margin-top: 2px;
+        }
+
+        /* ================= DATOS CLIENTE / PROYECTO ================= */
+        .info-wrap {
             width: 100%;
-            border-collapse: collapse;
+            margin-top: 9px;
         }
-        .datos-table td {
-            padding: 4px 8px;
-            border: 1px solid #ddd;
+
+        .info-wrap > tbody > tr > td {
+            vertical-align: top;
+        }
+
+        .info-cell {
+            width: 48%;
+            border: 1px solid #e2ded5;
+            background: #faf9f6;
+            padding: 8px 10px;
+        }
+
+        .info-spacer {
+            width: 4%;
+        }
+
+        .info-title {
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #8a6f3a;
+            border-bottom: 1px solid #e2ded5;
+            padding-bottom: 3px;
+            margin-bottom: 4px;
+        }
+
+        .kv {
+            width: 100%;
+        }
+
+        .kv td {
+            font-size: 10px;
+            padding: 1.5px 0;
+            vertical-align: top;
+        }
+
+        .kv .k {
+            width: 34%;
+            color: #777777;
+        }
+
+        .kv .v {
+            width: 66%;
+            color: #1f1f1f;
+            font-weight: bold;
+            word-wrap: break-word;
+        }
+
+        /* ================= LÍNEA ELEGIDA ================= */
+        .line-banner {
+            width: 100%;
+            margin-top: 9px;
+            background: #2a2a2a;
+            color: #ffffff;
+        }
+
+        .line-banner td {
+            padding: 10px 14px;
             vertical-align: middle;
         }
-        .datos-table .lbl {
-            background: #2a2a2a;
-            color: #c9a961;
-            font-weight: bold;
-            font-size: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            width: 14%;
-        }
-        .datos-table .val {
-            background: #faf9f6;
-            color: #1a1a1a;
-            font-size: 9px;
-            width: 22%;
-        }
 
-        /* BANNER LÍNEA */
-        .linea-banner {
-            background: linear-gradient(135deg, #c9a961, #8a6f3a);
-            color: white;
-            text-align: center;
-            padding: 8px 16px;
-            margin-bottom: 10px;
-            border-radius: 4px;
-        }
-        .linea-banner-label {
-            font-size: 8px;
+        .lb-label {
+            font-size: 8.5px;
             letter-spacing: 2px;
             text-transform: uppercase;
-            opacity: 0.85;
+            color: #c9a961;
         }
-        .linea-banner-name {
-            font-size: 18px;
+
+        .lb-name {
+            font-size: 19px;
             font-weight: bold;
             letter-spacing: 1px;
             text-transform: uppercase;
+            color: #ffffff;
+            margin-top: 1px;
         }
 
-        /* TABLA ACTIVIDADES */
-        .actividades-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 10px;
-        }
-        .actividades-table thead tr {
-            background: #1a1a1a;
-            color: white;
-        }
-        .actividades-table thead th {
-            padding: 6px 6px;
-            text-align: left;
-            font-size: 8px;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            border: 1px solid #333;
-        }
-        .actividades-table thead th.right { text-align: right; }
-        .actividades-table thead th.center { text-align: center; }
-
-        .actividades-table tbody tr:nth-child(even) { background: #faf9f6; }
-        .actividades-table tbody tr:nth-child(odd) { background: #ffffff; }
-        .actividades-table tbody tr:hover { background: #f5f2ec; }
-
-        .actividades-table tbody td {
-            padding: 4px 6px;
-            border: 1px solid #e8e6e1;
-            vertical-align: top;
-            font-size: 8px;
-        }
-        .actividades-table tbody td.num { text-align: center; width: 4%; }
-        .actividades-table tbody td.cap {
-            font-weight: bold;
-            color: #c9a961;
-            width: 10%;
-            font-size: 8px;
-        }
-        .actividades-table tbody td.act { width: 45%; line-height: 1.4; }
-        .actividades-table tbody td.cant { text-align: right; width: 12%; }
-
-        /* FORMA DE PAGO */
-
-        /* FORMA DE PAGO */
-        .pago-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .pago-table thead tr {
-            background: #2a2a2a;
-            color: #c9a961;
-        }
-        .pago-table thead th {
-            padding: 5px 8px;
-            font-size: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: 1px solid #333;
-        }
-        .pago-table tbody td {
-            padding: 5px 8px;
-            border: 1px solid #e0e0e0;
-            font-size: 8.5px;
-        }
-        .pago-table tbody tr:nth-child(even) { background: #faf9f6; }
-        .pago-table .pct { text-align: center; font-weight: bold; color: #c9a961; }
-        .pago-table .monto { text-align: right; font-weight: bold; }
-
-        /* SPECS Y GARANTÍAS */
-        .specs-box {
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            padding: 8px 10px;
-            margin-bottom: 8px;
-            background: #faf9f6;
-        }
-        .specs-box h4 {
-            font-size: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #c9a961;
-            font-weight: bold;
-            margin-bottom: 5px;
-            border-bottom: 1px solid #e0e0e0;
-            padding-bottom: 3px;
-        }
-        .specs-box p, .specs-box li {
-            font-size: 8px;
-            color: #444;
-            line-height: 1.5;
-        }
-        .specs-box ul {
-            margin-left: 12px;
-            margin-top: 3px;
-        }
-
-        /* VIGENCIA / CONTACTO */
-        .footer-info {
-            margin-top: 10px;
-            border-top: 2px solid #c9a961;
-            padding-top: 8px;
-        }
-        .footer-inner {
-            display: table;
-            width: 100%;
-        }
-        .footer-left {
-            display: table-cell;
-            width: 60%;
-            vertical-align: top;
-        }
-        .footer-right {
-            display: table-cell;
-            width: 40%;
-            vertical-align: top;
+        .lb-right {
             text-align: right;
+            width: 42%;
         }
-        .vigencia-badge {
+
+        .lb-price {
+            font-size: 17px;
+            font-weight: bold;
+            color: #d8bd7a;
+        }
+
+        .lb-m2 {
+            font-size: 9.5px;
+            color: #d6d6d6;
+            margin-top: 1px;
+        }
+
+        .badge-personalizada {
+            display: inline-block;
             background: #c9a961;
             color: #1a1a1a;
-            padding: 4px 10px;
-            border-radius: 4px;
             font-size: 8px;
             font-weight: bold;
-            display: inline-block;
-            text-transform: uppercase;
             letter-spacing: 0.5px;
-            margin-bottom: 5px;
-        }
-        .contacto-info {
-            font-size: 8px;
-            color: #555;
-            line-height: 1.6;
-        }
-        .contacto-info strong {
-            color: #1a1a1a;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 3px;
+            margin-bottom: 3px;
         }
 
+        /* ================= NOTA ================= */
+        .note {
+            margin-top: 9px;
+            background: #fff8e8;
+            border: 1px solid #e6d3a3;
+            border-left: 4px solid #c9a961;
+            padding: 7px 10px;
+            font-size: 10px;
+            line-height: 1.45;
+            color: #5a4a20;
+        }
+
+        .note strong {
+            color: #3d3113;
+        }
+
+        /* ================= TÍTULOS DE SECCIÓN ================= */
         .section-title {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #1a1a1a;
+            border-bottom: 2px solid #c9a961;
+            padding-bottom: 3px;
+            margin: 13px 0 6px 0;
+            page-break-after: avoid;
+        }
+
+        .keep-together {
+            page-break-inside: avoid;
+        }
+
+        /* ================= TABLA DE ACTIVIDADES ================= */
+        .items {
+            width: 100%;
+        }
+
+        .items thead {
+            display: table-header-group;
+        }
+
+        .items thead th {
+            background: #1a1a1a;
+            color: #ffffff;
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #1a1a1a;
-            margin-bottom: 6px;
-            margin-top: 12px;
-            border-bottom: 2px solid #c9a961;
-            padding-bottom: 3px;
+            letter-spacing: 0.4px;
+            padding: 6px 5px;
+            border: 1px solid #333333;
+            text-align: left;
         }
 
-        .nota-enchape {
-            background: #fff8e8;
-            border: 1px solid #c9a961;
-            border-radius: 4px;
-            padding: 5px 8px;
+        .items thead th.center { text-align: center; }
+        .items thead th.right  { text-align: right; }
+
+        .items tbody td {
+            padding: 5px 5px;
+            border: 1px solid #e2ded5;
+            font-size: 10.5px;
+            vertical-align: top;
+        }
+
+        .items tbody tr {
+            page-break-inside: avoid;
+        }
+
+        .items tbody tr.alt td {
+            background: #faf9f6;
+        }
+
+        .items .num {
+            width: 4%;
+            text-align: center;
+            color: #8a6f3a;
+            font-weight: bold;
+        }
+
+        .items .desc {
+            width: 44%;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .items .und {
+            width: 7%;
+            text-align: center;
+            color: #555555;
+        }
+
+        .items .cant {
+            width: 9%;
+            text-align: right;
+        }
+
+        .items .vu {
+            width: 16%;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .items .vt {
+            width: 18%;
+            text-align: right;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* Fila de capítulo */
+        .cat-row {
+            page-break-after: avoid;
+        }
+
+        .cat-row td {
+            background: #2a2a2a !important;
+            color: #e9dcc0;
+            padding: 6px 6px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .cat-row .cat-num {
+            width: 4%;
+            text-align: center;
+            font-weight: bold;
+            color: #c9a961;
+        }
+
+        .cat-row .cat-name {
+            font-size: 10.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cat-row .cat-count {
+            font-size: 8.5px;
+            font-weight: normal;
+            color: #b9b09a;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .badge-adicional {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f0d58a;
             font-size: 7.5px;
-            color: #5a4a20;
-            margin-bottom: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 1px 4px;
+            border-radius: 3px;
+            margin-left: 4px;
+        }
+
+        /* ================= BONO DE BIENVENIDA ================= */
+        .bonus-table {
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .bonus-table td {
+            border: 1px solid #e2ded5;
+            padding: 6px 8px;
+            font-size: 9.5px;
+            vertical-align: top;
+        }
+
+        .bonus-title {
+            width: 32%;
+            background: #faf9f6;
+            font-weight: bold;
+            color: #1f1f1f;
+        }
+
+        .bonus-items {
+            width: 68%;
+            color: #444444;
+        }
+
+        .bonus-items div {
+            line-height: 1.45;
+        }
+
+        .bonus-note {
+            font-size: 8.5px;
+            color: #777777;
+            margin-top: 2px;
+        }
+
+        /* ================= TOTALES ================= */
+        .totals-wrap {
+            width: 100%;
+            margin-top: 9px;
+            page-break-inside: avoid;
+        }
+
+        .totals-wrap > tbody > tr > td {
+            vertical-align: top;
+        }
+
+        .totals-left {
+            width: 42%;
+            padding-right: 14px;
+            font-size: 9.5px;
+            color: #666666;
+            line-height: 1.5;
+        }
+
+        .totals-left strong {
+            color: #1f1f1f;
+        }
+
+        .totals-right {
+            width: 58%;
+        }
+
+        .totals {
+            width: 100%;
+        }
+
+        .totals td {
+            padding: 4px 8px;
+            font-size: 10px;
+            border: 1px solid #e2ded5;
+        }
+
+        .totals .lbl {
+            background: #faf9f6;
+            color: #555555;
+        }
+
+        .totals .val {
+            text-align: right;
+            white-space: nowrap;
+            font-weight: bold;
+            color: #1f1f1f;
+        }
+
+        .totals tr.grand td {
+            background: #1a1a1a;
+            color: #d8bd7a;
+            font-size: 12.5px;
+            font-weight: bold;
+            padding: 7px 8px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .totals tr.grand td.val {
+            color: #ffffff;
+            font-size: 13.5px;
+        }
+
+        /* ================= FORMA DE PAGO ================= */
+        .pago {
+            width: 100%;
+            page-break-inside: avoid;
+        }
+
+        .pago thead th {
+            background: #2a2a2a;
+            color: #e9dcc0;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 5px 6px;
+            border: 1px solid #333333;
+            text-align: left;
+        }
+
+        .pago thead th.center { text-align: center; }
+        .pago thead th.right  { text-align: right; }
+
+        .pago tbody td {
+            padding: 5px 6px;
+            border: 1px solid #e2ded5;
+            font-size: 10px;
+            vertical-align: top;
+        }
+
+        .pago tbody tr:nth-child(even) td {
+            background: #faf9f6;
+        }
+
+        .pago .cuota {
+            width: 20%;
+            font-weight: bold;
+            color: #1f1f1f;
+        }
+
+        .pago .concepto {
+            width: 47%;
+            color: #555555;
+        }
+
+        .pago .pct {
+            width: 9%;
+            text-align: center;
+            font-weight: bold;
+            color: #8a6f3a;
+            white-space: nowrap;
+        }
+
+        .pago .monto {
+            width: 24%;
+            text-align: right;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pago tr.pago-total td {
+            background: #f1ece1;
+            font-weight: bold;
+            border-top: 2px solid #c9a961;
+        }
+
+        /* ================= CAJAS INFORMATIVAS ================= */
+        .box {
+            border: 1px solid #e2ded5;
+            border-left: 4px solid #c9a961;
+            background: #faf9f6;
+            padding: 7px 10px;
+            margin-bottom: 7px;
+            page-break-inside: avoid;
+        }
+
+        .box h4 {
+            font-size: 9.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #1f1f1f;
+            margin-bottom: 3px;
+        }
+
+        .box ul {
+            margin-left: 13px;
+        }
+
+        .box li,
+        .box p {
+            font-size: 9.5px;
+            line-height: 1.5;
+            color: #444444;
+        }
+
+        /* ================= PIE ================= */
+        .footer {
+            width: 100%;
+            margin-top: 13px;
+            border-top: 2px solid #c9a961;
+            padding-top: 8px;
+            page-break-inside: avoid;
+        }
+
+        .footer > tbody > tr > td {
+            vertical-align: top;
+        }
+
+        .footer-left {
+            width: 62%;
+            padding-right: 14px;
+        }
+
+        .footer-right {
+            width: 38%;
+            text-align: right;
+        }
+
+        .vigencia {
+            display: inline-block;
+            background: #c9a961;
+            color: #1a1a1a;
+            font-size: 8.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-bottom: 5px;
+        }
+
+        .contacto {
+            font-size: 9.5px;
+            color: #555555;
+            line-height: 1.6;
+        }
+
+        .contacto strong {
+            color: #1f1f1f;
+        }
+
+        .firma-line {
+            width: 78%;
+            height: 1px;
+            background: #8a8a8a;
+            margin: 20px 0 4px auto;
+        }
+
+        .firma-label {
+            font-size: 8.5px;
+            color: #777777;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .generated {
+            font-size: 8px;
+            color: #999999;
+            margin-top: 5px;
+            line-height: 1.5;
         }
     </style>
 </head>
 <body>
 
-    {{-- ENCABEZADO EMPRESA --}}
-    <div class="header-empresa">
-        <div class="header-empresa-inner">
-            <div class="header-logo-col">
-                <div class="empresa-nombre">CONSTRUCTORA ESCUADR ARQ SAS</div>
-                <div class="empresa-nit">NIT. 901.794.009-0 — Régimen Común</div>
-                <div class="empresa-titulo">ACABADOS APARTAMENTO RECIBIDO EN OBRA GRIS</div>
-            </div>
-            <div class="header-badge-col">
-                <div class="logo-badge">
-                    ESCUADR ARQ<br>Constructora
-                </div>
-            </div>
-        </div>
-    </div>
+    <div class="top-bar"></div>
 
-    {{-- DATOS DEL PROYECTO --}}
-    <div class="datos-proyecto">
-        <table class="datos-table">
-            <tr>
-                <td class="lbl">Proyecto</td>
-                <td class="val">{{ $cotizacion->nombre_proyecto ?? 'No especificado' }}</td>
-                <td class="lbl">Habitaciones</td>
-                <td class="val">{{ $numHabitaciones }}</td>
-            </tr>
-            <tr>
-                <td class="lbl">Email</td>
-                <td class="val">{{ $cotizacion->email }}</td>
-                <td class="lbl">Baños</td>
-                <td class="val">{{ $cotizacion->num_banos }}</td>
-            </tr>
-            <tr>
-                <td class="lbl">Teléfono</td>
-                <td class="val">{{ $cotizacion->telefono }}</td>
-                <td class="lbl">Nombre</td>
-                <td class="val">{{ $cotizacion->nombre }}</td>
-            </tr>
-            <tr>
-                <td class="lbl">Área privada</td>
-                <td class="val">{{ number_format($cotizacion->area_privada, 2) }} m²</td>
-                <td class="lbl">Apellido</td>
-                <td class="val">{{ $cotizacion->apellido }}</td>
-            </tr>
-            <tr>
-                <td class="lbl">Inicio obras</td>
-                <td class="val">{{ $cotizacion->fecha_entrega ? $cotizacion->fecha_entrega->format('d/m/Y') : 'Por definir' }}</td>
-                <td class="lbl">WhatsApp</td>
-                <td class="val">{{ $cotizacion->telefono }}</td>
-            </tr>
-        </table>
-    </div>
+    {{-- ENCABEZADO EMPRESA --}}
+    <table class="brand">
+        <tr>
+            <td class="brand-left">
+                <div class="brand-name">CONSTRUCTORA ESCUADR ARQ SAS</div>
+                <div class="brand-meta">NIT. 901.794.009-0 &middot; R&eacute;gimen Com&uacute;n</div>
+                <div class="brand-tag">ACABADOS APARTAMENTO RECIBIDO EN OBRA GRIS</div>
+            </td>
+            <td class="brand-right">
+                <div class="doc-label">Cotizaci&oacute;n</div>
+                <div class="doc-number">No. {{ str_pad((string) $cotizacion->id, 4, '0', STR_PAD_LEFT) }}</div>
+                <div class="doc-date">{{ now()->format('d/m/Y') }}</div>
+            </td>
+        </tr>
+    </table>
+
+    {{-- DATOS DEL CLIENTE Y DEL PROYECTO --}}
+    <table class="info-wrap">
+        <tr>
+            <td class="info-cell">
+                <div class="info-title">Cliente</div>
+                <table class="kv">
+                    <tr>
+                        <td class="k">Nombre</td>
+                        <td class="v">{{ $cotizacion->nombre }} {{ $cotizacion->apellido }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k">Correo</td>
+                        <td class="v">{{ $cotizacion->email }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k">Tel&eacute;fono</td>
+                        <td class="v">{{ $cotizacion->telefono }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k">WhatsApp</td>
+                        <td class="v">{{ $cotizacion->telefono }}</td>
+                    </tr>
+                </table>
+            </td>
+            <td class="info-spacer"></td>
+            <td class="info-cell">
+                <div class="info-title">Proyecto</div>
+                <table class="kv">
+                    <tr>
+                        <td class="k">Proyecto</td>
+                        <td class="v">{{ $cotizacion->nombre_proyecto ?? 'No especificado' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k">&Aacute;rea privada</td>
+                        <td class="v">{{ number_format((float) $cotizacion->area_privada, 2, ',', '.') }} m&sup2;</td>
+                    </tr>
+                    <tr>
+                        <td class="k">Habitaciones</td>
+                        <td class="v">{{ $numHabitaciones }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k">Ba&ntilde;os</td>
+                        <td class="v">{{ $cotizacion->num_banos ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k">Inicio de obra</td>
+                        <td class="v">{{ $cotizacion->fecha_entrega ? $cotizacion->fecha_entrega->format('d/m/Y') : 'Por definir' }}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 
     {{-- LÍNEA ELEGIDA --}}
-    <div class="linea-banner">
-        <div class="linea-banner-label">Línea Elegida</div>
-        <div class="linea-banner-name">Línea {{ strtoupper($propuesta['tipo']) }}</div>
-    </div>
+    @php
+        $areaParaM2 = (float) ($cotizacion->area_privada ?: 1);
+        $precioM2 = $propuesta['precio_oferta_m2'] ?? (int) round(((float) ($propuesta['vr_total'] ?? 0)) / $areaParaM2);
+    @endphp
+    <table class="line-banner">
+        <tr>
+            <td>
+                <div class="lb-label">L&iacute;nea elegida</div>
+                <div class="lb-name">L&iacute;nea {{ strtoupper($propuesta['tipo'] ?? '') }}</div>
+            </td>
+            <td class="lb-right">
+                @if($personalizada ?? false)
+                    <div><span class="badge-personalizada">Propuesta personalizada</span></div>
+                @endif
+                <div class="lb-price">{{ $propuesta['vr_total_formateado'] ?? '$0' }}</div>
+                <div class="lb-m2">Precio del m&sup2;: $ {{ number_format((float) $precioM2, 0, ',', '.') }}</div>
+            </td>
+        </tr>
+    </table>
 
     {{-- NOTA ENCHAPES --}}
-    <div class="nota-enchape">
-        ⚠️ <strong>Nota:</strong> Los trabajos propuestos son a todo costo excepto el material y sus derivados correspondiente a enchape (cerámica, porcelanato, etc.). El cliente selecciona el material en el momento de la visita técnica.
+    <div class="note">
+        <strong>Nota importante:</strong> Los trabajos propuestos son a todo costo, excepto el material y sus derivados correspondientes a enchape (cer&aacute;mica, porcelanato, etc.). El cliente selecciona el material en el momento de la visita t&eacute;cnica.
     </div>
 
-    {{-- TABLA DE ACTIVIDADES --}}
-    <div class="section-title">Desglose de Actividades</div>
-    <table class="actividades-table">
+    {{-- DESGLOSE DE ACTIVIDADES --}}
+    <div class="section-title">Desglose de actividades</div>
+
+    @php
+        $grupos = [];
+        foreach (($propuesta['detalle'] ?? []) as $item) {
+            $categoria = trim((string) ($item['categoria'] ?? '')) ?: 'General';
+            if (! isset($grupos[$categoria])) {
+                $grupos[$categoria] = ['categoria' => $categoria, 'items' => []];
+            }
+            $grupos[$categoria]['items'][] = $item;
+        }
+
+        $totalActividades = array_sum(array_map(fn ($g) => count($g['items']), $grupos));
+        $subtotal = $propuesta['subtotal'] ?? array_sum(array_column($propuesta['detalle'] ?? [], 'vr_total'));
+        $esMaestro = ($propuesta['tipo'] ?? '') === 'maestro';
+        $total = $propuesta['vr_total'] ?? $subtotal;
+    @endphp
+
+    <table class="items">
         <thead>
             <tr>
-                <th class="center">No</th>
-                <th>Capítulo</th>
-                <th>Actividades</th>
+                <th class="center">No.</th>
+                <th>Descripci&oacute;n de la actividad</th>
+                <th class="center">UND</th>
                 <th class="right">Cantidad</th>
-                <th class="right">UND</th>
+                <th class="right">Vr. unitario</th>
+                <th class="right">Vr. total</th>
             </tr>
         </thead>
         <tbody>
             @php $rowNum = 1; @endphp
-            @foreach($propuesta['detalle'] as $item)
-            <tr>
-                <td class="num">{{ $rowNum++ }}</td>
-                <td class="cap">{{ $item['categoria'] }}</td>
-                <td class="act">{{ $item['descripcion'] }}</td>
-                <td class="cant">{{ number_format($item['cantidad'], 2) }}</td>
-                <td class="cant">{{ $item['unidad'] ?? '' }}</td>
-            </tr>
-            @endforeach
+            @forelse($grupos as $grupo)
+                <tr class="cat-row">
+                    <td class="cat-num">{{ $loop->iteration }}</td>
+                    <td colspan="5" class="cat-name">
+                        {{ mb_strtoupper($grupo['categoria'], 'UTF-8') }}
+                        <span class="cat-count">&middot; {{ count($grupo['items']) }} {{ count($grupo['items']) === 1 ? 'actividad' : 'actividades' }}</span>
+                    </td>
+                </tr>
+                @foreach($grupo['items'] as $item)
+                    @php
+                        $cantidad = (float) ($item['cantidad'] ?? 0);
+                        $cantidadFmt = rtrim(rtrim(number_format($cantidad, 2, ',', '.'), '0'), ',');
+                    @endphp
+                    <tr class="{{ $rowNum % 2 === 0 ? 'alt' : '' }}">
+                        <td class="num">{{ $rowNum }}</td>
+                        <td class="desc">
+                            {{ $item['descripcion'] ?? '' }}
+                            @if(! empty($item['es_adicional']))
+                                <span class="badge-adicional">Adicional</span>
+                            @endif
+                        </td>
+                        <td class="und">{{ $item['unidad'] ?? '' }}</td>
+                        <td class="cant">{{ $cantidadFmt }}</td>
+                        <td class="vu">$ {{ number_format((float) ($item['valor_unitario'] ?? 0), 0, ',', '.') }}</td>
+                        <td class="vt">$ {{ number_format((float) ($item['vr_total'] ?? 0), 0, ',', '.') }}</td>
+                    </tr>
+                    @php $rowNum++; @endphp
+                @endforeach
+            @empty
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:14px; color:#888888;">
+                        No hay actividades registradas para esta l&iacute;nea.
+                    </td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 
-    {{-- VALOR TOTAL --}}
-    @php $total = $propuesta['vr_total']; @endphp
-    <div style="margin-bottom:10px; padding:10px 14px; background:#1a1a1a; border-radius:6px; display:table; width:100%;">
-        <div style="display:table-cell; vertical-align:middle; color:#e0e0e0; font-size:9px; text-transform:uppercase; letter-spacing:1px;">Valor Total de la Cotización</div>
-        <div style="display:table-cell; vertical-align:middle; text-align:right; font-size:16px; font-weight:bold; color:#c9a961;">
-            $ {{ number_format($total, 0, ',', '.') }}
-        </div>
-    </div>
+    {{-- BONO DE BIENVENIDA (solo propuestas estándar) --}}
+    @if(! empty($propuesta['bonus_track']))
+        <div class="section-title">Bono de bienvenida incluido</div>
+        <table class="bonus-table">
+            @foreach($propuesta['bonus_track'] as $bono)
+                <tr>
+                    <td class="bonus-title">
+                        {{ $bono['bonus']['titulo'] ?? 'Bono de bienvenida' }}
+                        <div class="bonus-note">Incluido en el subtotal de la propuesta</div>
+                    </td>
+                    <td class="bonus-items">
+                        @foreach(($bono['bonus']['items'] ?? [$bono['descripcion'] ?? '']) as $detalleBono)
+                            @if($detalleBono)
+                                <div>&bull; {{ $detalleBono }}</div>
+                            @endif
+                        @endforeach
+                    </td>
+                </tr>
+            @endforeach
+        </table>
+    @endif
+
+    {{-- RESUMEN ECONÓMICO --}}
+    <table class="totals-wrap">
+        <tr>
+            <td class="totals-left">
+                <strong>Resumen:</strong> {{ $totalActividades }} {{ $totalActividades === 1 ? 'actividad' : 'actividades' }} en {{ count($grupos) }} {{ count($grupos) === 1 ? 'capítulo' : 'capítulos' }}.
+                @if($personalizada ?? false)
+                    <br><br>Esta cotizaci&oacute;n incluye los ajustes realizados en el editor de actividades. Los valores unitarios y totales corresponden a la propuesta personalizada.
+                @endif
+            </td>
+            <td class="totals-right">
+                <table class="totals">
+                    <tr>
+                        <td class="lbl">Subtotal actividades</td>
+                        <td class="val">$ {{ number_format((float) $subtotal, 0, ',', '.') }}</td>
+                    </tr>
+                    @if(! $esMaestro)
+                        <tr>
+                            <td class="lbl">Administraci&oacute;n (12%)</td>
+                            <td class="val">$ {{ number_format((float) ($propuesta['administracion_12pct'] ?? 0), 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">Imprevistos (3%)</td>
+                            <td class="val">$ {{ number_format((float) ($propuesta['imprevistos_3pct'] ?? 0), 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">Utilidad (4%)</td>
+                            <td class="val">$ {{ number_format((float) ($propuesta['utilidad_4pct'] ?? 0), 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">IVA sobre utilidad (19%)</td>
+                            <td class="val">$ {{ number_format((float) ($propuesta['iva_sobre_u_19pct'] ?? 0), 0, ',', '.') }}</td>
+                        </tr>
+                    @endif
+                    <tr class="grand">
+                        <td>TOTAL</td>
+                        <td class="val">$ {{ number_format((float) $total, 0, ',', '.') }}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 
     {{-- FORMA DE PAGO --}}
-    <div class="section-title">Forma de Pago</div>
+    <div class="keep-together">
+    <div class="section-title">Forma de pago</div>
     @php
         $pagos = [
-            ['cuota' => '45% de anticipo para inicio de labores', 'pct' => 45, 'detalle' => 'M.O + materiales obra gris + super board + parcial madera'],
-            ['cuota' => '30%  semana No. 3', 'pct' => 30, 'detalle' => 'M.O + materiales madera'],
-            ['cuota' => '25%  semana No. 7', 'pct' => 25, 'detalle' => 'M.O + materiales electrodomésticos + vidrio'],
-            ['cuota' => '5%  contra entrega', 'pct' => 5, 'detalle' => 'Mano de obra final'],
+            ['cuota' => '45% de anticipo', 'pct' => 45, 'detalle' => 'Para inicio de labores: M.O + materiales obra gris + super board + parcial madera.'],
+            ['cuota' => '30% semana No. 3', 'pct' => 30, 'detalle' => 'M.O + materiales madera.'],
+            ['cuota' => '20% semana No. 7', 'pct' => 20, 'detalle' => 'M.O + materiales electrodom&eacute;sticos + vidrio.'],
+            ['cuota' => '5% contra entrega', 'pct' => 5, 'detalle' => 'Mano de obra final.'],
         ];
     @endphp
-    <table class="pago-table">
+    <table class="pago">
         <thead>
             <tr>
                 <th>Cuota</th>
-                <th>%</th>
+                <th>Concepto</th>
+                <th class="center">%</th>
+                <th class="right">Valor</th>
             </tr>
         </thead>
         <tbody>
             @foreach($pagos as $pago)
-            <tr>
-                <td>{{ $pago['cuota'] }}</td>
-                <td class="pct">{{ $pago['pct'] }}%</td>
-            </tr>
+                <tr>
+                    <td class="cuota">{{ $pago['cuota'] }}</td>
+                    <td class="concepto">{!! $pago['detalle'] !!}</td>
+                    <td class="pct">{{ $pago['pct'] }}%</td>
+                    <td class="monto">$ {{ number_format((float) $total * $pago['pct'] / 100, 0, ',', '.') }}</td>
+                </tr>
             @endforeach
+            <tr class="pago-total">
+                <td colspan="2">Total de la propuesta</td>
+                <td class="pct">100%</td>
+                <td class="monto">$ {{ number_format((float) $total, 0, ',', '.') }}</td>
+            </tr>
         </tbody>
     </table>
+    </div>
 
-    {{-- ESPECIFICACIONES Y GARANTÍAS --}}
-    <div class="specs-box">
-        <h4>Especificaciones Técnicas</h4>
+    {{-- ESPECIFICACIONES, GARANTÍAS Y ENTREGA --}}
+    <div class="keep-together">
+    <div class="section-title">Condiciones del servicio</div>
+
+    <div class="box">
+        <h4>Especificaciones t&eacute;cnicas</h4>
         <ul>
-            <li>Los trabajos propuestos son a todo costo excepto el material y sus derivados correspondiente a enchape.</li>
-            <li>Los materiales sobrantes se solicitan a la administración el respectivo retiro. Se enlonará y se dejarán en punto de acopio.</li>
+            <li>Los trabajos propuestos son a todo costo, excepto el material y sus derivados correspondientes a enchape.</li>
+            <li>Los materiales sobrantes se solicitan a la administraci&oacute;n para su respectivo retiro. Se enlonar&aacute;n y se dejar&aacute;n en el punto de acopio.</li>
         </ul>
     </div>
 
-    <div class="specs-box">
-        <h4>Garantías — 6 Meses Por</h4>
+    <div class="box">
+        <h4>Garant&iacute;as &mdash; 6 meses</h4>
         <ul>
-            <li>Funcionamiento de carpintería en madera.</li>
-            <li>Electrodomésticos: se entregan fichas técnicas y de garantía — contacto directo con proveedor.</li>
+            <li>Funcionamiento de carpinter&iacute;a en madera.</li>
+            <li>Electrodom&eacute;sticos: se entregan fichas t&eacute;cnicas y de garant&iacute;a, con contacto directo al proveedor.</li>
             <li>No cubre fisuramientos por efecto de asentamientos del edificio.</li>
-            <li>Se entregarán los acabados con sus respectivas pruebas para garantizar su funcionamiento.</li>
+            <li>Los acabados se entregan con sus respectivas pruebas para garantizar su funcionamiento.</li>
         </ul>
     </div>
 
-    <div class="specs-box">
-        <h4>Tiempo de Entrega</h4>
-        <p><strong>75 días calendario — 10 semanas</strong></p>
+    <div class="box">
+        <h4>Tiempo de entrega</h4>
+        <p><strong>75 d&iacute;as calendario &mdash; 10 semanas.</strong></p>
+    </div>
     </div>
 
     {{-- PIE DE PÁGINA --}}
-    <div class="footer-info">
-        <div class="footer-inner">
-            <div class="footer-left">
-                <div class="vigencia-badge">Vigencia de cotización: 10 días a partir de la fecha</div>
-                <div class="contacto-info">
-                    <strong>CONTACTO:</strong> Ing. JHON DOMINGUEZ CESPEDES — Representante legal<br>
-                    <strong>Teléfono:</strong> 316 703 44 47<br>
-                    <strong>Correo:</strong> proyectos.escuadrarq@gmail.com
+    <table class="footer">
+        <tr>
+            <td class="footer-left">
+                <div class="vigencia">Vigencia de la cotizaci&oacute;n: 10 d&iacute;as a partir de la fecha</div>
+                <div class="contacto">
+                    <strong>Contacto:</strong> Ing. Jhon Dom&iacute;nguez C&eacute;spedes &mdash; Representante legal<br>
+                    <strong>Tel&eacute;fono:</strong> 316 703 44 47<br>
+                    <strong>Correo:</strong> proyectos.escuadrarq@gmail.com<br>
+                    <strong>Ubicaci&oacute;n:</strong> Bogot&aacute;, Colombia
                 </div>
-            </div>
-            <div class="footer-right">
-                <div class="contacto-info" style="font-size: 7px; color: #888; margin-top: 20px;">
-                    Cotización generada el {{ now()->format('d/m/Y') }}<br>
+            </td>
+            <td class="footer-right">
+                <div class="firma-line"></div>
+                <div class="firma-label">Firma autorizada</div>
+                <div class="generated">
+                    Cotizaci&oacute;n generada el {{ now()->format('d/m/Y') }}<br>
                     Constructora Escuadr Arq S.A.S.<br>
-                    NIT. 901.794.009-0<br>
-                    Bogotá, Colombia
+                    NIT. 901.794.009-0
                 </div>
-            </div>
-        </div>
-    </div>
+            </td>
+        </tr>
+    </table>
 
 </body>
 </html>
