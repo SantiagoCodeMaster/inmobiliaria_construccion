@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Cotizacion;
 use App\Models\CotizacionActividad;
 use App\Models\User;
+use App\Services\CotizacionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -63,7 +64,7 @@ class CotizacionPdfTest extends TestCase
         $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
-    public function test_vista_pdf_muestra_precios_totales_y_porcentajes_de_pago(): void
+    public function test_vista_pdf_no_expone_desglose_de_precios_ni_aiu(): void
     {
         $cotizacion = $this->cotizacion();
 
@@ -72,7 +73,7 @@ class CotizacionPdfTest extends TestCase
             'numHabitaciones' => 2,
             'personalizada' => true,
             'propuesta' => [
-                'tipo' => 'experto',
+                'tipo' => 'estandar',
                 'subtotal' => 1000000,
                 'administracion_12pct' => 120000,
                 'imprevistos_3pct' => 30000,
@@ -84,7 +85,7 @@ class CotizacionPdfTest extends TestCase
                 'detalle' => [
                     [
                         'categoria' => 'Pisos',
-                        'descripcion' => 'Actividad personalizada de prueba',
+                        'descripcion' => 'Actividad confidencial de prueba',
                         'unidad' => 'm2',
                         'cantidad' => 32.18,
                         'valor_unitario' => 185000,
@@ -94,11 +95,51 @@ class CotizacionPdfTest extends TestCase
             ],
         ])->render();
 
-        $this->assertStringContainsString('Actividad personalizada de prueba', $html);
-        $this->assertStringContainsString('Vr. unitario', $html);
-        $this->assertStringContainsString('Vr. total', $html);
-        $this->assertStringContainsString('45% de anticipo', $html);
-        $this->assertStringContainsString('20% semana No. 7', $html);
-        $this->assertStringContainsString('100%', $html);
+        $texto = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+
+        $this->assertStringContainsString('Línea ESTÁNDAR', $texto);
+        $this->assertStringContainsString('$ 1.197.600', $texto);
+        $this->assertStringContainsString('Forma de pago', $texto);
+        $this->assertStringContainsString('45% de anticipo', $texto);
+        $this->assertStringContainsString('20% semana No. 7', $texto);
+        $this->assertStringContainsString('100%', $texto);
+
+        $this->assertStringNotContainsString('Actividad confidencial de prueba', $texto);
+        $this->assertStringNotContainsString('Vr. unitario', $texto);
+        $this->assertStringNotContainsString('Vr. total', $texto);
+        $this->assertStringNotContainsString('Subtotal actividades', $texto);
+        $this->assertStringNotContainsString('Administración (12%)', $texto);
+        $this->assertStringNotContainsString('Imprevistos (3%)', $texto);
+        $this->assertStringNotContainsString('Utilidad (4%)', $texto);
+        $this->assertStringNotContainsString('IVA sobre utilidad', $texto);
+        $this->assertStringNotContainsString('Precio del m²', $texto);
+        $this->assertStringNotContainsString('Bono de bienvenida', $texto);
+    }
+
+    public function test_data_de_linea_estandar_incluye_bono_y_total_coincide(): void
+    {
+        $cotizacion = $this->cotizacion();
+
+        $datos = [
+            'area_privada' => $cotizacion->area_privada,
+            'num_banos' => $cotizacion->num_banos,
+            'num_habitaciones' => $cotizacion->num_habitaciones,
+            'tiene_mueble_alto_cocina' => $cotizacion->tiene_mueble_alto_cocina,
+            'tiene_barra_auxiliar' => $cotizacion->tiene_barra_auxiliar,
+        ];
+
+        $esperado = app(CotizacionService::class)->calcularPropuestas($datos)['estandar'];
+
+        $response = $this->actingAs($this->user())
+            ->getJson("/admin/cotizaciones/{$cotizacion->id}/detalle/data/estandar");
+
+        $response->assertOk();
+
+        $json = $response->json();
+        $suma = array_sum(array_column($json['detalle'], 'vr_total'));
+
+        $this->assertNotEmpty($esperado['bonus_track']);
+        $this->assertTrue(collect($json['detalle'])->contains('es_bonus', true));
+        $this->assertSame($esperado['subtotal'], $suma);
     }
 }

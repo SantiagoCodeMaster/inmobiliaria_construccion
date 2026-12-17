@@ -108,9 +108,19 @@ class AdminCotizacionDetalleController extends Controller
 
         $propuesta = $cotizador->calcularPropuestas($datos)[$tipo] ?? [];
 
+        // El subtotal de la propuesta incluye los ítems del bono de bienvenida.
+        // Se cargan también en el editor para que el total inicial coincida con
+        // el de la tarjeta de la línea y no se pierdan al personalizar.
+        $detalle = $propuesta['detalle'] ?? [];
+        $bonus = array_map(static function (array $item): array {
+            $item['es_bonus'] = true;
+
+            return $item;
+        }, $propuesta['bonus_track'] ?? []);
+
         return response()->json([
             'usando_personalizadas' => false,
-            'detalle' => $propuesta['detalle'] ?? [],
+            'detalle' => array_merge($detalle, $bonus),
         ]);
     }
 

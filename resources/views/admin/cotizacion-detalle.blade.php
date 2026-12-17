@@ -571,6 +571,12 @@
             text-transform: uppercase; letter-spacing: 0.3px;
         }
 
+        .badge-bono {
+            display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px;
+            background: #e0f2fe; color: #075985; font-size: 0.65rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+
         .toast {
             position: fixed; bottom: 2rem; right: 2rem; background: var(--success); color: white;
             padding: 1rem 1.5rem; border-radius: 10px; font-family: 'Syne', sans-serif;
@@ -687,6 +693,7 @@
                                     <td class="cell-cat">
                                         <span x-text="act.categoria"></span>
                                         <span x-show="act.es_adicional" class="badge-adicional">Adicional</span>
+                                        <span x-show="act.es_bonus" class="badge-bono">Bono</span>
                                     </td>
                                     <td class="cell-desc" x-text="act.descripcion"></td>
                                     <td><input type="text" x-model="act.unidad" style="width:60px;" @input="recalc(idx)"></td>
