@@ -92,7 +92,15 @@ class CotizacionController extends Controller
         ];
 
         $propuestas = $cotizador->calcularPropuestas($datos);
-        $propuesta = $propuestas[$tipo];
+        $propuestaBase = $propuestas[$tipo];
+        $propuesta = $propuestaBase;
+
+        // Los bonos de bienvenida forman parte de la línea y también se
+        // listan como actividades de la propuesta (sin precios).
+        $propuesta['detalle'] = $cotizador->combinarDetalleConBonus(
+            $propuestaBase['detalle'] ?? [],
+            $propuestaBase
+        );
 
         $customActs = CotizacionActividad::where('cotizacion_id', $cotizacion->id)
             ->where('tipo_plan', $tipo)
@@ -109,7 +117,10 @@ class CotizacionController extends Controller
                 'valor_unitario' => (int) round((float) $a->valor_unitario),
                 'vr_total' => (int) round((float) $a->vr_total),
                 'es_adicional' => (bool) $a->es_adicional,
+                'es_bonus' => (bool) $a->es_bonus,
             ])->toArray();
+
+            $detalle = $cotizador->combinarDetalleConBonus($detalle, $propuestaBase);
 
             $subtotal = array_reduce($detalle, fn ($s, $d) => $s + $d['vr_total'], 0);
             $aplicarAIU = $tipo !== 'maestro';

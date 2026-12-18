@@ -241,6 +241,63 @@
             page-break-inside: avoid;
         }
 
+        /* ================= ACTIVIDADES ================= */
+        .actividades {
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .actividades thead th {
+            background: #2a2a2a;
+            color: #e9dcc0;
+            font-size: 9.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 6px 8px;
+            border: 1px solid #333333;
+            text-align: left;
+        }
+
+        .actividades tbody td {
+            padding: 5px 8px;
+            border: 1px solid #e2ded5;
+            font-size: 10px;
+            vertical-align: top;
+        }
+
+        .actividades tbody tr.act-cat td {
+            background: #f1ece1;
+            color: #8a6f3a;
+            font-weight: bold;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .actividades .act-bullet {
+            width: 4%;
+            text-align: center;
+            color: #c9a961;
+            font-weight: bold;
+        }
+
+        .actividades .act-desc {
+            width: 96%;
+            color: #333333;
+            line-height: 1.45;
+        }
+
+        .actividades tr {
+            page-break-inside: avoid;
+        }
+
+        .actividades-empty {
+            font-size: 10px;
+            color: #777777;
+            margin-top: 4px;
+        }
+
         /* ================= FORMA DE PAGO ================= */
         .pago {
             width: 100%;
@@ -507,8 +564,43 @@
     </div>
 
     <div class="intro">
-        <strong>Resumen de la propuesta:</strong> El valor total presentado corresponde al presupuesto de la l&iacute;nea seleccionada para el proyecto. A continuaci&oacute;n se detallan las condiciones de pago y las condiciones generales del servicio.
+        <strong>Resumen de la propuesta:</strong> El valor total presentado corresponde al presupuesto de la l&iacute;nea seleccionada para el proyecto. A continuaci&oacute;n se detallan las actividades incluidas, las condiciones de pago y las condiciones generales del servicio.
     </div>
+
+    {{-- ACTIVIDADES DE LA LÍNEA (SIN PRECIOS) --}}
+    @php
+        $actividades = $propuesta['detalle'] ?? [];
+        $actividadesPorCategoria = [];
+        foreach ($actividades as $actividad) {
+            $categoria = $actividad['categoria'] ?? 'General';
+            $actividadesPorCategoria[$categoria][] = $actividad;
+        }
+    @endphp
+    <div class="section-title">Actividades incluidas en la l&iacute;nea</div>
+    @if(count($actividadesPorCategoria) > 0)
+        <table class="actividades">
+            <thead>
+                <tr>
+                    <th colspan="2">Actividad</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($actividadesPorCategoria as $categoria => $items)
+                    <tr class="act-cat">
+                        <td colspan="2">{{ $categoria }}</td>
+                    </tr>
+                    @foreach($items as $item)
+                        <tr>
+                            <td class="act-bullet">&bull;</td>
+                            <td class="act-desc">{{ $item['descripcion'] ?? '' }}</td>
+                        </tr>
+                    @endforeach
+                @endforeach
+            </tbody>
+        </table>
+    @else
+        <p class="actividades-empty">Esta l&iacute;nea no tiene actividades registradas.</p>
+    @endif
 
     {{-- FORMA DE PAGO --}}
     <div class="keep-together">

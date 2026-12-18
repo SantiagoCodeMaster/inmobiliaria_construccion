@@ -64,7 +64,7 @@ class CotizacionPdfTest extends TestCase
         $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
-    public function test_vista_pdf_no_expone_desglose_de_precios_ni_aiu(): void
+    public function test_vista_pdf_lista_actividades_sin_expone_precios_ni_aiu(): void
     {
         $cotizacion = $this->cotizacion();
 
@@ -99,13 +99,19 @@ class CotizacionPdfTest extends TestCase
 
         $this->assertStringContainsString('Línea ESTÁNDAR', $texto);
         $this->assertStringContainsString('$ 1.197.600', $texto);
+        $this->assertStringContainsString('Actividades incluidas en la línea', $texto);
+        $this->assertStringContainsString('Pisos', $texto);
+        $this->assertStringContainsString('Actividad confidencial de prueba', $texto);
         $this->assertStringContainsString('Forma de pago', $texto);
         $this->assertStringContainsString('45% de anticipo', $texto);
         $this->assertStringContainsString('20% semana No. 7', $texto);
         $this->assertStringContainsString('100%', $texto);
 
-        $this->assertStringNotContainsString('Actividad confidencial de prueba', $texto);
+        $this->assertStringNotContainsString('185.000', $texto);
+        $this->assertStringNotContainsString('5.953.300', $texto);
         $this->assertStringNotContainsString('Vr. unitario', $texto);
+        $this->assertStringNotContainsString('V. Unitario', $texto);
+        $this->assertStringNotContainsString('V. Total', $texto);
         $this->assertStringNotContainsString('Vr. total', $texto);
         $this->assertStringNotContainsString('Subtotal actividades', $texto);
         $this->assertStringNotContainsString('Administración (12%)', $texto);
@@ -141,5 +147,96 @@ class CotizacionPdfTest extends TestCase
         $this->assertNotEmpty($esperado['bonus_track']);
         $this->assertTrue(collect($json['detalle'])->contains('es_bonus', true));
         $this->assertSame($esperado['subtotal'], $suma);
+    }
+
+    public function test_linea_personalizada_incluye_y_recalcula_bonos_automaticamente(): void
+    {
+        $cotizacion = $this->cotizacion();
+        $user = $this->user();
+
+        $datos = [
+            'area_privada' => $cotizacion->area_privada,
+            'num_banos' => $cotizacion->num_banos,
+            'num_habitaciones' => $cotizacion->num_habitaciones,
+            'tiene_mueble_alto_cocina' => $cotizacion->tiene_mueble_alto_cocina,
+            'tiene_barra_auxiliar' => $cotizacion->tiene_barra_auxiliar,
+        ];
+
+        $cotizador = app(CotizacionService::class);
+        $esperado = $cotizador->calcularPropuestas($datos)['estandar'];
+        $bonusTotal = array_sum(array_column($esperado['bonus_track'], 'vr_total'));
+
+        // Simula una línea personalizada guardada antes de que los bonos se
+        // incluyeran automáticamente en el editor.
+        CotizacionActividad::create([
+            'cotizacion_id' => $cotizacion->id,
+            'tipo_plan' => 'estandar',
+            'categoria' => 'Pisos',
+            'descripcion' => 'Actividad personalizada de prueba',
+            'unidad' => 'm2',
+            'cantidad' => 10,
+            'valor_unitario' => 50000,
+            'vr_total' => 500000,
+            'es_adicional' => true,
+        ]);
+
+        $subtotalEsperado = 500000 + $bonusTotal;
+        $totalEsperado = $cotizador->calcularTotalesAIU($subtotalEsperado, (float) $cotizacion->area_privada, true)['total'];
+
+        // data() debe agregar los bonos aunque no estén guardados.
+        $data = $this->actingAs($user)
+            ->getJson("/admin/cotizaciones/{$cotizacion->id}/detalle/data/estandar");
+        $data->assertOk();
+        $json = $data->json();
+
+        $this->assertTrue($json['usando_personalizadas']);
+        $this->assertTrue(collect($json['detalle'])->contains('es_bonus', true));
+        $this->assertSame($subtotalEsperado, array_sum(array_column($json['detalle'], 'vr_total')));
+
+        // edit() debe mostrar el total con los bonos recalculados.
+        $edit = $this->actingAs($user)->get("/admin/cotizaciones/{$cotizacion->id}/detalle");
+        $edit->assertOk();
+        $edit->assertViewHas('propuestas', function (array $propuestas) use ($totalEsperado, $subtotalEsperado) {
+            $propuesta = $propuestas['estandar'];
+
+            return $propuesta['vr_total'] === $totalEsperado
+                && array_sum(array_column($propuesta['detalle'], 'vr_total')) === $subtotalEsperado;
+        });
+
+        // recalcular() debe sumar los bonos aunque el frontend no los envíe.
+        $recalcular = $this->actingAs($user)
+            ->postJson("/admin/cotizaciones/{$cotizacion->id}/detalle/recalcular", [
+                'tipo' => 'estandar',
+                'actividades' => [[
+                    'categoria' => 'Pisos',
+                    'descripcion' => 'Actividad personalizada de prueba',
+                    'unidad' => 'm2',
+                    'cantidad' => 10,
+                    'valor_unitario' => 50000,
+                ]],
+            ]);
+        $recalcular->assertOk();
+        $this->assertSame($totalEsperado, $recalcular->json('vr_total'));
+
+        // save() debe persistir los bonos automáticamente con es_bonus.
+        $save = $this->actingAs($user)
+            ->postJson("/admin/cotizaciones/{$cotizacion->id}/detalle/save/estandar", [
+                'actividades' => [[
+                    'categoria' => 'Pisos',
+                    'descripcion' => 'Actividad personalizada de prueba',
+                    'unidad' => 'm2',
+                    'cantidad' => 10,
+                    'valor_unitario' => 50000,
+                    'es_adicional' => true,
+                ]],
+            ]);
+        $save->assertOk();
+
+        $guardadas = CotizacionActividad::where('cotizacion_id', $cotizacion->id)
+            ->where('tipo_plan', 'estandar')
+            ->get();
+
+        $this->assertCount(count($esperado['bonus_track']) + 1, $guardadas);
+        $this->assertCount(count($esperado['bonus_track']), $guardadas->where('es_bonus', true));
     }
 }

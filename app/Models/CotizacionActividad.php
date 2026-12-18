@@ -19,13 +19,15 @@ class CotizacionActividad extends Model
         'valor_unitario',
         'vr_total',
         'es_adicional',
+        'es_bonus',
     ];
 
     protected $casts = [
-        'cantidad'       => 'decimal:2',
+        'cantidad' => 'decimal:2',
         'valor_unitario' => 'decimal:2',
-        'vr_total'       => 'decimal:2',
-        'es_adicional'   => 'boolean',
+        'vr_total' => 'decimal:2',
+        'es_adicional' => 'boolean',
+        'es_bonus' => 'boolean',
     ];
 
     public function cotizacion(): BelongsTo

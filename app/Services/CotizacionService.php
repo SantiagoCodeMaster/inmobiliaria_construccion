@@ -28,6 +28,46 @@ class CotizacionService
     }
 
     /**
+     * Combina un detalle personalizado con los ítems del bono de bienvenida
+     * calculados para la línea base. Los bonos siempre se recalculan y se
+     * agregan automáticamente, incluso si la personalización se guardó antes
+     * de que existiera esta lógica o si el usuario intentó quitarlos.
+     */
+    public function combinarDetalleConBonus(array $detalle, array $propuestaBase): array
+    {
+        $bonusTrack = $propuestaBase['bonus_track'] ?? [];
+        $descripcionesBonus = array_map(
+            fn (array $item): string => $this->normalizarDescripcion($item['descripcion'] ?? ''),
+            $bonusTrack
+        );
+
+        $detalle = array_values(array_filter(
+            $detalle,
+            function (array $item) use ($descripcionesBonus): bool {
+                if (! empty($item['es_bonus'])) {
+                    return false;
+                }
+
+                $descripcion = $this->normalizarDescripcion((string) ($item['descripcion'] ?? ''));
+
+                return ! in_array($descripcion, $descripcionesBonus, true);
+            }
+        ));
+
+        foreach ($bonusTrack as $item) {
+            $item['es_bonus'] = true;
+            $detalle[] = $item;
+        }
+
+        return $detalle;
+    }
+
+    private function normalizarDescripcion(string $descripcion): string
+    {
+        return mb_strtolower(trim($descripcion), 'UTF-8');
+    }
+
+    /**
      * Descripciones amigables para el cliente en el modal Bonus Track,
      * indexadas por la descripción real de la actividad (fragmento único).
      * Cuando un ítem se marca es_bonus, el subtotal sigue sumándolo (matches

@@ -504,6 +504,10 @@
             width: 80px; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 6px;
             font-family: 'Outfit', sans-serif; font-size: 0.85rem;
         }
+        table.items input[readonly] {
+            background: #f3f4f6; color: #666666; cursor: not-allowed;
+        }
+        table.items tr.bono td { background: #f0f9ff; }
         table.items .cell-cat { font-weight: 600; font-size: 0.78rem; min-width: 120px; }
         table.items .cell-desc { font-size: 0.8rem; color: #555; min-width: 200px; }
 
@@ -689,19 +693,19 @@
                         </thead>
                         <tbody>
                             <template x-for="(act, idx) in actividades" :key="idx">
-                                <tr :class="{ adicional: act.es_adicional }">
+                                <tr :class="{ adicional: act.es_adicional, bono: act.es_bonus }">
                                     <td class="cell-cat">
                                         <span x-text="act.categoria"></span>
                                         <span x-show="act.es_adicional" class="badge-adicional">Adicional</span>
                                         <span x-show="act.es_bonus" class="badge-bono">Bono</span>
                                     </td>
                                     <td class="cell-desc" x-text="act.descripcion"></td>
-                                    <td><input type="text" x-model="act.unidad" style="width:60px;" @input="recalc(idx)"></td>
-                                    <td><input type="number" step="0.01" min="0" x-model="act.cantidad" @input="recalc(idx)"></td>
-                                    <td><input type="number" step="1" min="0" x-model="act.valor_unitario" @input="recalc(idx)"></td>
+                                    <td><input type="text" x-model="act.unidad" style="width:60px;" @input="recalc(idx)" :readonly="act.es_bonus"></td>
+                                    <td><input type="number" step="0.01" min="0" x-model="act.cantidad" @input="recalc(idx)" :readonly="act.es_bonus"></td>
+                                    <td><input type="number" step="1" min="0" x-model="act.valor_unitario" @input="recalc(idx)" :readonly="act.es_bonus"></td>
                                     <td style="text-align:right;font-weight:600;" x-text="'$ ' + formato(act.vr_total)"></td>
                                     <td>
-                                        <button class="btn-icon del" @click="eliminar(idx)" title="Eliminar">✕</button>
+                                        <button class="btn-icon del" @click="eliminar(idx)" title="Eliminar" x-show="!act.es_bonus">✕</button>
                                     </td>
                                 </tr>
                             </template>
@@ -1098,6 +1102,7 @@
                         valor_unitario: vu,
                         vr_total: Math.round(cant * vu),
                         es_adicional: true,
+                        es_bonus: false,
                     });
                     this.nueva = { catalogo_id: '', categoria: '', descripcion: '', unidad: 'UND', cantidad: 1, valor_unitario: 0 };
                     this.recalcularTodo();
